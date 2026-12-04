@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>직장인 와인 처방전 | 엔포크</title>
+<meta name="description" content="오늘 내 상태만 고르면 엔포크가 와인을 처방해 드려요. 직장인 상태별 와인 처방전.">
+<meta property="og:title" content="직장인 와인 처방전 | 엔포크 와인 약국">
+<meta property="og:description" content="오늘 내 상태만 고르면 와인 처방전이 나와요.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 사내 메신저처럼 위트, 처방전은 진지한 척
+   IDEA: 실제 한국 약국 처방전(남색 괘선, 연한 남색 머리칸)을 단순하게 옮긴 양식
+   PICTURE: 상태 칩 → 발급 버튼 → 같은 화면 위에 처방전 이미지, 버튼은 아래 고정
+   COLOUR/TYPE: 흰 종이, 처방전 남색 #2f4a85, 연남색 머리칸 / Noto Sans KR, 제목만 명조
+   LAYOUT: 한 열. 제목, 상태 12개, 발급 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f8,#11141b);--paper:light-dark(#fff,#1a1f29);--ink:light-dark(#1b2333,#eef1f7);--mute:light-dark(#647089,#9aa6bd);--navy:light-dark(#2f4a85,#8fa8e0);--tint:light-dark(#e8edf6,#23304a);--line:light-dark(#c9d2e3,#34405a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 40px}
+h1,h2{margin:0;line-height:1.15;text-wrap:balance}
+button:focus-visible,a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.form{background:var(--paper);border:1.5px solid var(--navy);border-radius:4px}
+.fh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--navy);font-size:12.5px;color:var(--navy)}
+.ft{text-align:center;padding:22px 16px 6px}
+.ft h1{font-family:"Noto Serif KR",serif;font-size:clamp(30px,6vw,44px);letter-spacing:.6em;padding-left:.6em;color:var(--navy)}
+.ft p{margin:10px auto 0;max-width:40ch;color:var(--mute);font-size:15px}
+.lbl{display:flex;align-items:center;gap:10px;margin:22px 16px 10px;font-size:15px;font-weight:700;color:var(--navy)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px}
+@media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid button{min-height:68px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;line-height:1.3;text-align:left;cursor:pointer}
+.grid button small{display:block;margin-top:4px;font-size:12.5px;font-weight:400;color:var(--mute)}
+.grid button:hover{border-color:var(--navy)}
+.grid button[aria-pressed=true]{border:2px solid var(--navy);background:var(--tint);color:var(--navy);padding:9px 11px}
+.grid button[aria-pressed=true] small{color:var(--navy)}
+.go{padding:20px 16px 22px}
+.go button{width:100%;min-height:58px;border:0;border-radius:4px;background:var(--navy);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.go button:disabled{opacity:.45;cursor:not-allowed}
+.go p{margin:10px 0 0;font-size:13px;color:var(--mute);text-align:center}
+.foot{margin:18px 4px 0;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.foot a{color:var(--navy);font-weight:700}
+</style>
+<div class="wrap">
+  <section class="form" aria-labelledby="t">
+    <div class="fh"><span>[엔포크 와인 약국 양식 제1호]</span><span>□ 와인보험 □ 회식급여 ■ 기분전환</span></div>
+    <div class="ft"><h1 id="t">처방전</h1><p>오늘 나의 상태를 고르고 발급 버튼을 누르면, 엔포크가 오늘의 와인을 처방해 드려요.</p></div>
+    <div class="lbl" id="ql">오늘 나의 상태는?</div>
+    <div class="grid" id="moods" role="group" aria-labelledby="ql"></div>
+    <div class="go"><button type="button" id="issue" disabled>상태를 먼저 골라 주세요</button><p id="today"></p></div>
+  </section>
+  <p class="foot"><span>재미로 보는 와인 추천이에요 · 과음은 처방에 없어요</span><a href="https://nfolkclass.netlify.app/?utm_source=wine_rx&amp;utm_medium=page" target="_blank" rel="noopener">엔포크 기업 와인 클래스 →</a></p>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(15,20,32,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px;z-index:9}
+.ov.on{display:flex}
+.vw{width:min(560px,100%);background:#fff;border-radius:8px;padding:14px;color:#1b2333}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="처방전 이미지"><div class="vw" id="vw"></div></div>
+
+<script>
+{
+// ▼ 카카오톡 공유: 카카오 디벨로퍼스 앱의 JavaScript 키를 넣으세요 (비워 두면 휴대폰 기본 공유창으로 공유)
+const KAKAO_JS_KEY='';
+const SITE='https://nfolkclass.netlify.app';
+const RX_URL=location.href.split(/[?#]/)[0]; // 공유 링크: 이 페이지가 배포된 주소를 그대로 사용
+
+let SAVER=null;try{window.claude?.use?.('downloads').then(x=>{SAVER=x}).catch(()=>{})}catch(_){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 와인 DB: [이름, 종류, 나라, 도수(%)]  국내 스테디셀러 100종 (도수는 대표 빈티지 기준 대략값)
+const WINES=[["간치아 모스카토 다스티", "스위트", "이탈리아", 5.5], ["빌라 엠 비앙코", "스위트", "이탈리아", 5.5], ["라 스피네타 모스카토 다스티", "스위트", "이탈리아", 5.0], ["반피 로사 리갈 브라케토", "스위트", "이탈리아", 7.0], ["마르티니 아스티", "스위트", "이탈리아", 7.5], ["옐로우테일 모스카토", "스위트", "호주", 7.5], ["마주앙 모젤", "스위트", "독일", 8.5], ["블루넌", "스위트", "독일", 9.5], ["베린저 화이트 진판델", "로제", "미국", 9.5], ["마테우스 로제", "로제", "포르투갈", 11.0], ["토레스 비냐 에스메랄다", "화이트", "스페인", 11.5], ["프레시넷 코든 네그로", "스파클링", "스페인", 11.5], ["로저 구라트 까바 브뤼", "스파클링", "스페인", 11.5], ["마르티니 프로세코", "스파클링", "이탈리아", 11.5], ["라 마르카 프로세코", "스파클링", "이탈리아", 11.0], ["미오네토 프로세코 브뤼", "스파클링", "이탈리아", 11.0], ["산테로 958 엑스트라 드라이", "스파클링", "이탈리아", 11.0], ["샤토 생 미셸 리슬링", "화이트", "미국", 12.0], ["모엣 샹동 임페리얼 브뤼", "스파클링", "프랑스", 12.0], ["뵈브 클리코 옐로 레이블", "스파클링", "프랑스", 12.0], ["페리에 주에 그랑 브뤼", "스파클링", "프랑스", 12.0], ["볼랭저 스페셜 퀴베", "스파클링", "프랑스", 12.0], ["테탱저 브뤼 레제르브", "스파클링", "프랑스", 12.5], ["돔 페리뇽", "스파클링", "프랑스", 12.5], ["샹동 브뤼", "스파클링", "미국", 12.5], ["킴 크로포드 소비뇽 블랑", "화이트", "뉴질랜드", 12.5], ["애스턴 레인지 소비뇽 블랑", "화이트", "뉴질랜드", 12.5], ["브랑코트 소비뇽 블랑", "화이트", "뉴질랜드", 12.5], ["루이 자도 샤블리", "화이트", "프랑스", 12.5], ["윌리엄 페브르 샤블리", "화이트", "프랑스", 12.5], ["산타 마르게리타 피노 그리지오", "화이트", "이탈리아", 12.5], ["마틴 코닥스 알바리뇨", "화이트", "스페인", 12.5], ["트림바크 리슬링", "화이트", "프랑스", 12.5], ["조르주 뒤뵈프 보졸레 빌라주", "레드", "프랑스", 12.5], ["루피노 끼안티", "레드", "이탈리아", 12.5], ["클라우디 베이 소비뇽 블랑", "화이트", "뉴질랜드", 13.0], ["빌라 마리아 소비뇽 블랑", "화이트", "뉴질랜드", 13.0], ["오이스터 베이 소비뇽 블랑", "화이트", "뉴질랜드", 13.0], ["라파우라 스프링스 소비뇽 블랑", "화이트", "뉴질랜드", 13.0], ["옐로우테일 샤르도네", "화이트", "호주", 13.0], ["미라발 로제", "로제", "프랑스", 13.0], ["위스퍼링 에인절 로제", "로제", "프랑스", 13.0], ["루이 자도 부르고뉴 피노 누아", "레드", "프랑스", 13.0], ["조셉 드루앵 라포레 피노 누아", "레드", "프랑스", 13.0], ["안티노리 산타 크리스티나", "레드", "이탈리아", 13.0], ["G7 까베르네 소비뇽", "레드", "칠레", 13.0], ["몬테스 클래식 샤르도네", "화이트", "칠레", 13.5], ["디아블로 샤르도네", "화이트", "칠레", 13.5], ["우드브리지 샤르도네", "화이트", "미국", 13.5], ["켄달 잭슨 빈트너스 리저브 샤르도네", "화이트", "미국", 13.5], ["반피 끼안티 클라시코", "레드", "이탈리아", 13.5], ["빌라 안티노리 로쏘", "레드", "이탈리아", 13.5], ["클라우디 베이 피노 누아", "레드", "뉴질랜드", 13.5], ["메이오미 피노 누아", "레드", "미국", 13.5], ["캄포 비에호 리오하 템프라니요", "레드", "스페인", 13.5], ["토레스 상그레 데 토로", "레드", "스페인", 13.5], ["몬테스 클래식 까베르네 소비뇽", "레드", "칠레", 13.5], ["디아블로 까베르네 소비뇽", "레드", "칠레", 13.5], ["디아블로 메를로", "레드", "칠레", 13.5], ["디아블로 데빌스 컬렉션 레드", "레드", "칠레", 13.5], ["산타리타 120 까베르네 소비뇽", "레드", "칠레", 13.5], ["코노수르 비시클레타 까베르네 소비뇽", "레드", "칠레", 13.5], ["옐로우테일 쉬라즈", "레드", "호주", 13.5], ["옐로우테일 메를로", "레드", "호주", 13.5], ["제이콥스 크릭 쉬라즈 까베르네", "레드", "호주", 13.5], ["울프 블라스 옐로 라벨 까베르네", "레드", "호주", 13.5], ["아포틱 레드", "레드", "미국", 13.5], ["조쉬 셀라 까베르네 소비뇽", "레드", "미국", 13.5], ["켄달 잭슨 빈트너스 리저브 까베르네", "레드", "미국", 13.5], ["샤토 생 미셸 까베르네 소비뇽", "레드", "미국", 13.5], ["카테나 말벡", "레드", "아르헨티나", 13.5], ["트라피체 말벡", "레드", "아르헨티나", 13.5], ["무똥 까데 루즈", "레드", "프랑스", 13.5], ["샤토 몽페라 루즈", "레드", "프랑스", 13.5], ["샤토 딸보", "레드", "프랑스", 13.5], ["마시 캄포피오린", "레드", "이탈리아", 13.5], ["에스쿠도 로호", "레드", "칠레", 14.0], ["알타비스타 클래식 말벡", "레드", "아르헨티나", 14.0], ["마르케스 데 리스칼 리오하 레세르바", "레드", "스페인", 14.0], ["기갈 코트 뒤 론 루즈", "레드", "프랑스", 14.0], ["루피노 모두스", "레드", "이탈리아", 14.0], ["티냐넬로", "레드", "이탈리아", 14.0], ["사시까이아", "레드", "이탈리아", 14.0], ["반피 브루넬로 디 몬탈치노", "레드", "이탈리아", 14.0], ["1865 싱글 빈야드 까베르네 소비뇽", "레드", "칠레", 14.5], ["몬테스 알파 까베르네 소비뇽", "레드", "칠레", 14.5], ["몬테스 알파 메를로", "레드", "칠레", 14.5], ["몬테스 알파 엠", "레드", "칠레", 14.5], ["몬테스 퍼플 엔젤", "레드", "칠레", 14.5], ["알마비바", "레드", "칠레", 14.5], ["돈 멜초", "레드", "칠레", 14.5], ["펜폴즈 쿠눙가 힐 쉬라즈", "레드", "호주", 14.5], ["펜폴즈 빈 389", "레드", "호주", 14.5], ["투핸즈 엔젤스 쉐어 쉬라즈", "레드", "호주", 14.5], ["19 크라임스 레드 블렌드", "레드", "호주", 14.5], ["로버트 몬다비 나파 밸리 까베르네", "레드", "미국", 14.5], ["케이머스 까베르네 소비뇽", "레드", "미국", 14.5], ["오퍼스 원", "레드", "미국", 14.5], ["산 마르자노 세산타니 프리미티보", "레드", "이탈리아", 14.5], ["마시 코스타세라 아마로네", "레드", "이탈리아", 15.0]];
+// 와인 상세: 이름 → [품종, 산지, 맛과 향]
+const INFO={"간치아 모스카토 다스티": ["모스카토", "이탈리아 피에몬테 아스티", "복숭아 · 청포도 · 꽃향, 살짝 톡 쏘는 기포"], "빌라 엠 비앙코": ["모스카토", "이탈리아 피에몬테", "복숭아 · 살구 · 꿀, 살짝 톡 쏘는 기포"], "라 스피네타 모스카토 다스티": ["모스카토", "이탈리아 피에몬테 아스티", "복숭아 · 오렌지꽃 · 허브, 섬세한 기포"], "반피 로사 리갈 브라케토": ["브라케토", "이탈리아 피에몬테 아퀴", "산딸기 · 장미향, 달콤한 기포"], "마르티니 아스티": ["모스카토", "이탈리아 피에몬테 아스티", "청포도 · 배 · 꽃향, 달콤한 기포"], "옐로우테일 모스카토": ["모스카토", "호주 남동부", "복숭아 · 멜론 · 시트러스"], "마주앙 모젤": ["리슬링", "독일 모젤", "청사과 · 복숭아, 산뜻한 단맛"], "블루넌": ["리바너 · 리슬링 등", "독일 라인헤센", "청사과 · 배, 은은한 단맛"], "베린저 화이트 진판델": ["진판델", "미국 캘리포니아", "딸기 · 수박 · 솜사탕"], "마테우스 로제": ["바가 · 투리가 나시오날 등", "포르투갈 북부", "딸기 · 체리, 살짝 톡 쏘는 기포"], "토레스 비냐 에스메랄다": ["모스카텔 · 게뷔르츠트라미너", "스페인 카탈루냐", "리치 · 장미 · 복숭아"], "프레시넷 코든 네그로": ["마카베오 · 사렐로 · 파레야다", "스페인 페네데스 (카바)", "레몬 · 청사과 · 고소한 토스트"], "로저 구라트 까바 브뤼": ["마카베오 · 사렐로 · 파레야다", "스페인 페네데스 (카바)", "레몬 · 청사과 · 아몬드"], "마르티니 프로세코": ["글레라", "이탈리아 베네토", "청사과 · 배 · 흰 꽃"], "라 마르카 프로세코": ["글레라", "이탈리아 베네토", "청사과 · 레몬 · 꿀"], "미오네토 프로세코 브뤼": ["글레라", "이탈리아 베네토", "청사과 · 배 · 아카시아"], "산테로 958 엑스트라 드라이": ["화이트 품종 블렌드", "이탈리아 피에몬테", "사과 · 배 · 흰 꽃"], "샤토 생 미셸 리슬링": ["리슬링", "미국 워싱턴 콜럼비아 밸리", "복숭아 · 라임, 은은한 단맛"], "모엣 샹동 임페리얼 브뤼": ["피노 누아 · 피노 뫼니에 · 샤르도네", "프랑스 샹파뉴", "청사과 · 흰 꽃 · 브리오슈"], "뵈브 클리코 옐로 레이블": ["피노 누아 중심 블렌드", "프랑스 샹파뉴", "사과 · 바닐라 · 토스트"], "페리에 주에 그랑 브뤼": ["피노 누아 · 피노 뫼니에 · 샤르도네", "프랑스 샹파뉴", "시트러스 · 흰 꽃 · 브리오슈"], "볼랭저 스페셜 퀴베": ["피노 누아 중심 블렌드", "프랑스 샹파뉴", "구운 사과 · 견과 · 브리오슈"], "테탱저 브뤼 레제르브": ["샤르도네 · 피노 누아 · 피노 뫼니에", "프랑스 샹파뉴", "복숭아 · 꿀 · 브리오슈"], "돔 페리뇽": ["샤르도네 · 피노 누아", "프랑스 샹파뉴", "흰 꽃 · 시트러스 · 토스트"], "샹동 브뤼": ["샤르도네 · 피노 누아", "미국 캘리포니아", "청사과 · 배 · 시트러스"], "킴 크로포드 소비뇽 블랑": ["소비뇽 블랑", "뉴질랜드 말버러", "패션프루트 · 라임 · 풀내음"], "애스턴 레인지 소비뇽 블랑": ["소비뇽 블랑", "뉴질랜드 말버러", "자몽 · 라임 · 풀내음"], "브랑코트 소비뇽 블랑": ["소비뇽 블랑", "뉴질랜드 말버러", "패션프루트 · 자몽 · 허브"], "루이 자도 샤블리": ["샤르도네", "프랑스 부르고뉴 샤블리", "레몬 · 청사과 · 미네랄"], "윌리엄 페브르 샤블리": ["샤르도네", "프랑스 부르고뉴 샤블리", "레몬 · 흰 꽃 · 미네랄"], "산타 마르게리타 피노 그리지오": ["피노 그리지오", "이탈리아 북동부", "사과 · 배 · 레몬"], "마틴 코닥스 알바리뇨": ["알바리뇨", "스페인 갈리시아 리아스 바이시스", "복숭아 · 레몬 · 짭짤한 미네랄"], "트림바크 리슬링": ["리슬링", "프랑스 알자스", "라임 · 청사과 · 미네랄, 드라이"], "조르주 뒤뵈프 보졸레 빌라주": ["가메", "프랑스 보졸레", "체리 · 산딸기, 가볍고 상큼함"], "루피노 끼안티": ["산지오베제", "이탈리아 토스카나 끼안티", "체리 · 제비꽃, 산뜻한 산미"], "클라우디 베이 소비뇽 블랑": ["소비뇽 블랑", "뉴질랜드 말버러", "패션프루트 · 라임 · 풀내음"], "빌라 마리아 소비뇽 블랑": ["소비뇽 블랑", "뉴질랜드 말버러", "자몽 · 패션프루트 · 허브"], "오이스터 베이 소비뇽 블랑": ["소비뇽 블랑", "뉴질랜드 말버러", "시트러스 · 패션프루트, 깔끔함"], "라파우라 스프링스 소비뇽 블랑": ["소비뇽 블랑", "뉴질랜드 말버러", "패션프루트 · 자몽 · 미네랄"], "옐로우테일 샤르도네": ["샤르도네", "호주 남동부", "복숭아 · 멜론 · 바닐라"], "미라발 로제": ["생소 · 그르나슈 · 시라 · 롤", "프랑스 프로방스", "딸기 · 복숭아 · 흰 꽃"], "위스퍼링 에인절 로제": ["그르나슈 중심 블렌드", "프랑스 프로방스", "딸기 · 자몽 · 허브"], "루이 자도 부르고뉴 피노 누아": ["피노 누아", "프랑스 부르고뉴", "체리 · 딸기 · 흙내음"], "조셉 드루앵 라포레 피노 누아": ["피노 누아", "프랑스 부르고뉴", "체리 · 라즈베리 · 꽃향"], "안티노리 산타 크리스티나": ["산지오베제 · 메를로 등", "이탈리아 토스카나", "체리 · 자두, 부드러운 탄닌"], "G7 까베르네 소비뇽": ["까베르네 소비뇽", "칠레 센트럴 밸리", "블랙체리 · 자두, 부드러운 탄닌"], "몬테스 클래식 샤르도네": ["샤르도네", "칠레 센트럴 밸리", "파인애플 · 복숭아 · 은은한 오크"], "디아블로 샤르도네": ["샤르도네", "칠레 센트럴 밸리", "열대과일 · 복숭아 · 바닐라"], "우드브리지 샤르도네": ["샤르도네", "미국 캘리포니아", "사과 · 복숭아 · 바닐라 · 버터"], "켄달 잭슨 빈트너스 리저브 샤르도네": ["샤르도네", "미국 캘리포니아", "파인애플 · 망고 · 바닐라 · 버터"], "반피 끼안티 클라시코": ["산지오베제", "이탈리아 토스카나 끼안티 클라시코", "체리 · 제비꽃 · 향신료"], "빌라 안티노리 로쏘": ["산지오베제 · 까베르네 · 메를로 · 시라", "이탈리아 토스카나", "체리 · 블랙베리 · 향신료"], "클라우디 베이 피노 누아": ["피노 누아", "뉴질랜드 말버러", "체리 · 자두 · 은은한 향신료"], "메이오미 피노 누아": ["피노 누아", "미국 캘리포니아 해안", "블랙베리 · 모카 · 바닐라"], "캄포 비에호 리오하 템프라니요": ["템프라니요", "스페인 리오하", "체리 · 딸기 · 바닐라"], "토레스 상그레 데 토로": ["가르나차 · 카리녜나", "스페인 카탈루냐", "체리 · 자두 · 향신료"], "몬테스 클래식 까베르네 소비뇽": ["까베르네 소비뇽", "칠레 센트럴 밸리", "블랙커런트 · 자두 · 바닐라"], "디아블로 까베르네 소비뇽": ["까베르네 소비뇽", "칠레 센트럴 밸리", "블랙체리 · 카시스 · 초콜릿"], "디아블로 메를로": ["메를로", "칠레 센트럴 밸리", "자두 · 블랙체리 · 초콜릿"], "디아블로 데빌스 컬렉션 레드": ["시라 · 까베르네 · 카르메네르", "칠레 센트럴 밸리", "블랙베리 · 자두 · 스모키"], "산타리타 120 까베르네 소비뇽": ["까베르네 소비뇽", "칠레 센트럴 밸리", "블랙체리 · 자두, 부드러운 탄닌"], "코노수르 비시클레타 까베르네 소비뇽": ["까베르네 소비뇽", "칠레 센트럴 밸리", "블랙커런트 · 체리 · 은은한 향신료"], "옐로우테일 쉬라즈": ["쉬라즈", "호주 남동부", "블랙베리 · 자두 · 후추"], "옐로우테일 메를로": ["메를로", "호주 남동부", "자두 · 체리, 부드러움"], "제이콥스 크릭 쉬라즈 까베르네": ["쉬라즈 · 까베르네 소비뇽", "호주 남동부", "블랙베리 · 자두 · 민트"], "울프 블라스 옐로 라벨 까베르네": ["까베르네 소비뇽", "호주 남호주", "블랙커런트 · 민트 · 오크"], "아포틱 레드": ["진판델 · 메를로 · 시라 · 까베르네", "미국 캘리포니아", "블랙체리 · 모카 · 바닐라"], "조쉬 셀라 까베르네 소비뇽": ["까베르네 소비뇽", "미국 캘리포니아", "블랙베리 · 구운 오크 · 바닐라"], "켄달 잭슨 빈트너스 리저브 까베르네": ["까베르네 소비뇽", "미국 캘리포니아", "블랙체리 · 카시스 · 삼나무"], "샤토 생 미셸 까베르네 소비뇽": ["까베르네 소비뇽", "미국 워싱턴 콜럼비아 밸리", "블랙체리 · 자두 · 모카"], "카테나 말벡": ["말벡", "아르헨티나 멘도사", "블랙베리 · 자두 · 제비꽃"], "트라피체 말벡": ["말벡", "아르헨티나 멘도사", "자두 · 블랙베리 · 바닐라"], "무똥 까데 루즈": ["메를로 · 까베르네", "프랑스 보르도", "블랙베리 · 자두 · 은은한 오크"], "샤토 몽페라 루즈": ["메를로 · 까베르네", "프랑스 보르도", "블랙베리 · 자두 · 바닐라"], "샤토 딸보": ["까베르네 소비뇽 · 메를로", "프랑스 보르도 생쥘리앙", "카시스 · 삼나무 · 가죽"], "마시 캄포피오린": ["코르비나 · 론디넬라 등", "이탈리아 베네토", "체리 · 말린 자두 · 향신료"], "에스쿠도 로호": ["까베르네 · 카르메네르 · 시라", "칠레 마이포 밸리", "블랙베리 · 향신료 · 은은한 오크"], "알타비스타 클래식 말벡": ["말벡", "아르헨티나 멘도사", "자두 · 블랙베리 · 제비꽃"], "마르케스 데 리스칼 리오하 레세르바": ["템프라니요 중심", "스페인 리오하", "체리 · 바닐라 · 가죽"], "기갈 코트 뒤 론 루즈": ["시라 · 그르나슈 등", "프랑스 론", "블랙베리 · 후추 · 감초"], "루피노 모두스": ["산지오베제 · 까베르네 · 메를로", "이탈리아 토스카나", "체리 · 블랙베리 · 바닐라"], "티냐넬로": ["산지오베제 · 까베르네", "이탈리아 토스카나", "체리 · 향신료 · 가죽"], "사시까이아": ["까베르네 소비뇽 · 까베르네 프랑", "이탈리아 토스카나 볼게리", "카시스 · 삼나무 · 허브"], "반피 브루넬로 디 몬탈치노": ["산지오베제", "이탈리아 토스카나 몬탈치노", "체리 · 가죽 · 향신료"], "1865 싱글 빈야드 까베르네 소비뇽": ["까베르네 소비뇽", "칠레 마이포 밸리", "블랙커런트 · 초콜릿 · 향신료"], "몬테스 알파 까베르네 소비뇽": ["까베르네 소비뇽", "칠레 콜차과 밸리", "카시스 · 초콜릿 · 바닐라"], "몬테스 알파 메를로": ["메를로", "칠레 콜차과 밸리", "자두 · 블랙체리 · 초콜릿"], "몬테스 알파 엠": ["까베르네 중심 보르도 블렌드", "칠레 콜차과 밸리", "블랙커런트 · 담배 · 바닐라"], "몬테스 퍼플 엔젤": ["카르메네르 · 쁘띠 베르도", "칠레 콜차과 밸리", "블랙베리 · 초콜릿 · 후추"], "알마비바": ["까베르네 소비뇽 중심", "칠레 마이포 밸리", "카시스 · 흑연 · 향신료"], "돈 멜초": ["까베르네 소비뇽", "칠레 마이포 밸리", "블랙커런트 · 삼나무 · 흑연"], "펜폴즈 쿠눙가 힐 쉬라즈": ["쉬라즈", "호주 남호주", "블랙베리 · 자두 · 초콜릿"], "펜폴즈 빈 389": ["까베르네 소비뇽 · 쉬라즈", "호주 남호주", "블랙커런트 · 모카 · 향신료"], "투핸즈 엔젤스 쉐어 쉬라즈": ["쉬라즈", "호주 맥라렌 베일", "블루베리 · 초콜릿 · 향신료"], "19 크라임스 레드 블렌드": ["쉬라즈 중심 블렌드", "호주 남동부", "블랙베리 · 바닐라 · 초콜릿"], "로버트 몬다비 나파 밸리 까베르네": ["까베르네 소비뇽", "미국 나파 밸리", "블랙커런트 · 체리 · 삼나무"], "케이머스 까베르네 소비뇽": ["까베르네 소비뇽", "미국 나파 밸리", "카시스 · 코코아 · 바닐라"], "오퍼스 원": ["까베르네 중심 보르도 블렌드", "미국 나파 밸리 오크빌", "블랙커런트 · 제비꽃 · 모카"], "산 마르자노 세산타니 프리미티보": ["프리미티보", "이탈리아 풀리아", "말린 자두 · 체리잼 · 바닐라"], "마시 코스타세라 아마로네": ["코르비나 · 론디넬라 · 몰리나라", "이탈리아 베네토 발폴리첼라", "말린 체리 · 말린 자두 · 초콜릿"]};
+// 고가 라인: '월급이 통장을 스쳐 감' 처방에서는 제외
+const PREMIUM=new Set(["돔 페리뇽", "볼랭저 스페셜 퀴베", "테탱저 브뤼 레제르브", "페리에 주에 그랑 브뤼", "뵈브 클리코 옐로 레이블", "모엣 샹동 임페리얼 브뤼", "티냐넬로", "사시까이아", "반피 브루넬로 디 몬탈치노", "샤토 딸보", "알마비바", "돈 멜초", "오퍼스 원", "케이머스 까베르네 소비뇽", "펜폴즈 빈 389", "마시 코스타세라 아마로네", "몬테스 퍼플 엔젤", "몬테스 알파 엠", "투핸즈 엔젤스 쉐어 쉬라즈"]);
+// 직장인 상태 → 도수 범위 [최소, 최대], 선호 종류
+const MOODS=[
+ {id:'monday',t:'월요병 말기',s:'출근했는데 퇴근하고 싶다',r:[0,8],dx:'급성 월요병',say:'오늘은 버틴 것만으로 충분해요. 도수 낮고 달콤한 한 잔으로 기력부터 회복하세요.'},
+ {id:'lunch',t:'점심 메뉴 고르다 지침',s:'오늘 제일 어려운 결정',r:[9,11.5],dx:'결정 피로 증후군',say:'더 이상의 결정은 금물. 가볍고 산뜻한 와인은 고민할 필요가 없어요.'},
+ {id:'offwork',t:'칼퇴 성공!',s:'6시 정각, 문 닫고 나옴',r:[11,12.5],p:['스파클링'],dx:'급성 해방감',say:'축하할 일은 거품으로! 톡 쏘는 기포가 오늘의 승리를 기념해 줄 거예요.'},
+ {id:'friday',t:'금요일 오후 4시',s:'몸은 회사, 마음은 퇴근',r:[11.5,12.5],p:['화이트','로제','스파클링'],dx:'주말 선행 증후군',say:'마음은 이미 주말. 상큼하고 가벼운 와인으로 주말을 미리 열어 두세요.'},
+ {id:'praise',t:'칭찬 들음 (희귀)',s:'캡처해 둘 걸 그랬다',r:[12,12.5],p:['스파클링'],dx:'일시적 자존감 상승',say:'자주 오지 않는 날이에요. 반짝이는 한 잔으로 오래 기억해 두세요.'},
+ {id:'meeting',t:'회의가 회의를 낳음',s:'결론: 다음 회의에서',r:[12.5,13],p:['화이트','로제','레드'],dx:'만성 회의 과다',say:'머리가 복잡한 날엔 깔끔한 와인이 좋아요. 생각은 내일 회의에 맡기세요.'},
+ {id:'report',t:'보고서_최종_진짜최종',s:'파일명 v7까지 감',r:[13,13.5],dx:'버전 관리 피로',say:'수정은 끝났어요. 균형 잡힌 와인 한 잔으로 오늘 버전을 확정하세요.'},
+ {id:'talk',t:'부장님 말씀 2시간째',s:'고개만 끄덕였다',r:[13.5,14],p:['레드'],dx:'경청 과부하',say:'오늘 충분히 들었어요. 이제 묵직한 레드가 조용히 위로해 줄 차례예요.'},
+ {id:'salary',t:'월급이 통장을 스쳐 감',s:'들어오자마자 사라짐',r:[13.5,14],p:['레드'],cheap:true,dx:'급여 증발 현상',say:'통장은 가벼워도 마음은 든든하게. 부담 없는 스테디셀러가 많은 구간이에요.'},
+ {id:'overtime',t:'야근 3일 차',s:'영혼은 먼저 퇴근함',r:[14,14.5],p:['레드'],dx:'영혼 가출',say:'영혼이 돌아오려면 진한 위로가 필요해요. 대신 딱 한 잔, 푹 자는 게 진짜 처방이에요.'},
+ {id:'review',t:'연말 평가 시즌',s:'1년이 한 줄로 요약됨',r:[14.5,15],p:['레드'],dx:'평가 시즌 긴장증',say:'한 해를 버틴 당신은 이미 A등급이에요. 깊고 진한 와인으로 수고를 인정해 주세요.'},
+ {id:'quit',t:'사직서 썼다 지움',s:'이번이 n번째',r:[14.5,16],p:['레드'],dx:'퇴사 충동 (재발성)',say:'중요한 결정은 다음 날 맑은 정신으로! 오늘은 묵직한 와인 한 잔으로 마음만 달래요.'}];
+const BODY=w=>w[1]==='레드'?(w[3]>=14?'풀바디':w[3]>=13.5?'미디엄~풀바디':'라이트~미디엄바디'):w[1]==='스위트'?'달콤 · 가벼움':w[1]==='스파클링'?'드라이 · 기포':w[3]>=13.5?'드라이 · 풍성함':'드라이 · 산뜻함';
+const TEMP={'스위트':'6~8℃로 차갑게','스파클링':'6~8℃로 아주 차갑게','화이트':'8~10℃로 시원하게','로제':'8~10℃로 시원하게','레드':'16~18℃, 살짝 시원하게'};
+const FOOD={'스위트':'과일, 케이크','스파클링':'치킨, 감자칩','화이트':'회, 샐러드','로제':'피자, 떡볶이','레드':'삼겹살, 스테이크'};
+const QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUgAAAFICAAAAAAXfzjvAAAEOklEQVR42u3d22pdMQwFQLn0/39ZfQ8nbFuSN6GZ9Za2SU8GC4SvK0Mm8gcBSJAgBSRIkCAFJEiQAhIkSJDylL9f/2AVf1Be+jnfZRW/f335d1Of04hU2iBBCkiQIH97HznVz8U3/dppn7fbB3Z/bvf3NSKVNkiQAhIkSH1kb95vHX592v/l5rxiPvz/OTzPaUQqbZAgBSRIkPrId7PbJ+7OR65mP2hEKm2QAhIkSJDys/rILK5Pr8N5z935yTQilTZIAQkSJEi52kd2+628dH4nX/o+I1JpgwQpIEGClLM+csVs/zj1dRTXuavznkak0gYJUkCCBCl7fWRe3gcZh+dhquevp87PGJFKGyRIAQkSpHxur3LofsVszmvmcH946/MZkUobJEgBCRKkfO4jT8+txNC9OtE8J3N6vjsO7xF6+r2NSKUNEqSABAnSfORZP1W9DzIune+OZl+4u3/SezZKGyRIAQkSpD6yN5/YfXdmDa8/x3D/uDvfakQqbZAgBSRIkOG89lGft15+f3u331zNdXMjUmmDFJAgQYKUmXvIc3heb+r7o/n+TQzdT25EKm2QIAUkSJDhnM1Rvza93zGK72h3P18094EakUobJEgBCRKk/ZEz71xHc99k9Zx3FM/NdOdJjUilDRKkgAQJUh85e/46h85Pn/79GrpXaPdzGpFKGyRIAQkSZNgfOXJfY3X9eg29N1M9b159f9uIVNogQQpIkCDD/sjSfF82z8NM/7vTfZLddW8jUmmDBCkgQYKMXz4fuV5+t7B6z+TuOfI1tJ/y6XMYkUobJEgBCRKkde24cu46ht/ZzqH3G0/3XVrXVtogQQpIkCDlcx95Og+X0dufGMPndp7mIbv9qT5SaYMEKSBBgpTe+9rx8r2R4f5IpS0gQYIEKSDjf1jXrt4rmcP3Ct2aH00jUmmDFJAgQYKUkXXtfLjXp9uvreI94FP7I6vvixuRShskSAEJEmRY1x59N+bWPePRXIf2vrbSBikgQYIEKe/sj+z2lxEz9wPl5b4zmvsyjUilDRKkgAQJMuyPbJ2XyZfPea/h8+Knn8uIVNogQQpIkCD1kTP3LFb3Q1bfLazOHzpno7RBCkiQIEFKXH0Xsbs+nc37flbxnZrp+8ndH6m0QYIUkCBBSpTeRYzN9eDTdeEc2n+ZxX5yFb/f/kilDRKkgAQJUh/ZW9ddzfm86f4xhu6bPL3P3IhU2iBBCkiQIPWRM/sHs3geJ5vzhbv9bfV8uBGptEGCFJAgQUrtPZs4nKfMw/sZp/ZDdu+XPO0rjUilDRKkgAQJUh85k2p/F5f6vN3PU70vyIhU2iBBCkiQIPWRvf2H2XxfcF0+l3O6vr67n9OIVNogQQpIkCD1kb1z21Pvzayhdw67fav9kUobJEgBCRKkvHN/pBEpIEGCFJAgQYIUkCBBghSQIEHKN/kHFq1DosfsSPwAAAAASUVORK5CYII=';
+
+// 오늘 날짜(현지) + 상태로 정해지는 난수: 같은 날엔 같은 처방, 다음 날엔 새 처방
+const d=new Date(),pad=n=>String(n).padStart(2,'0');
+const ymd=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+const ymdTxt=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function prescribe(m){
+  let [lo,hi]=m.r,pool=[];const src=m.cheap?WINES.filter(x=>!PREMIUM.has(x[0])):WINES;
+  for(let w=0;w<6&&pool.length<3;w++)pool=src.filter(x=>x[3]>=lo-w*.5&&x[3]<=hi+w*.5);
+  if(m.p){const pref=pool.filter(x=>m.p.includes(x[1]));if(pref.length>=3)pool=pref}
+  const r=rng(hash(ymd+m.id)),a=pool.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return{main:a[0],alts:a.slice(1,3),no:String(hash(ymd+m.id)%10000).padStart(4,'0')};
+}
+const range=m=>m.r[0]===0?`${m.r[1]}% 이하`:m.r[1]>15?`${m.r[0]}% 이상`:`${m.r[0]}~${m.r[1]}%`;
+
+const WORDMARK='M609.5 412.9C547.6 403.2 508.0 350.9 508.0 278.9C508.0 218.3 532.9 171.6 576.5 150.5C597.6 140.3 605.9 138.6 633.5 138.6C654.7 138.6 663.1 139.7 676.0 144.2C711.3 156.6 734.7 179.6 748.4 215.2C762.5 252.0 762.6 303.7 748.6 338.0C725.3 394.7 673.0 422.9 609.5 412.9ZM41.7 408.9C31.3 406.5 23.6 398.1 21.1 386.2C19.6 379.2 19.5 87.5 21.0 78.0C22.4 69.1 28.8 56.1 34.2 51.6C48.7 39.1 77.0 40.2 92.0 53.7C101.6 62.3 103.1 65.2 182.9 224.7C229.9 318.8 231.5 321.3 236.7 313.3C238.4 310.8 238.5 303.1 239.0 187.0C239.6 50.6 239.0 60.9 245.7 52.2C255.7 39.0 280.3 41.5 288.3 56.5C290.5 60.5 290.5 60.5 290.8 215.5C291.0 322.9 290.7 372.5 290.0 377.0C283.7 414.8 234.9 421.8 212.7 388.2C210.2 384.5 181.0 327.1 147.7 260.5C114.4 193.9 85.7 137.8 84.0 135.8C80.3 131.3 77.7 131.0 75.3 134.7C73.6 137.2 73.5 144.9 73.0 262.5C72.5 387.5 72.5 387.5 70.3 392.2C64.4 405.1 53.2 411.6 41.7 408.9ZM1086.1 408.9C1075.5 405.7 1070.3 400.0 1033.6 351.5C1027.3 343.2 1016.1 328.4 1008.6 318.5C990.8 294.9 987.1 292.5 979.7 299.0C974.4 303.6 974.0 306.5 973.5 348.0C973.0 390.0 972.7 392.5 966.3 399.9C954.0 414.3 931.7 411.1 923.9 393.8C920.1 385.4 920.1 51.6 923.9 43.2C933.2 22.6 965.2 24.7 971.5 46.2C972.9 51.3 973.1 61.2 973.3 134.7C973.5 223.4 973.4 221.9 978.6 224.2C983.5 226.5 987.8 223.2 1025.6 187.5C1068.3 147.3 1074.0 143.0 1084.7 143.0C1100.0 143.0 1110.5 157.7 1105.5 172.1C1103.0 179.1 1099.3 183.6 1085.4 196.4C1037.2 241.0 1027.0 251.5 1027.0 256.6C1027.0 260.0 1031.6 268.1 1039.1 277.5C1043.0 282.4 1052.1 294.1 1059.3 303.5C1066.4 312.9 1074.6 323.4 1077.5 327.0C1096.0 350.2 1111.6 371.1 1113.3 375.0C1121.7 393.7 1104.9 414.6 1086.1 408.9ZM390.3 407.4C384.9 405.5 378.4 399.1 375.7 393.2C373.5 388.5 373.5 388.1 373.0 294.0C372.5 205.8 372.4 199.2 370.7 196.7C368.0 192.6 365.1 191.1 357.0 190.0C340.0 187.6 331.4 178.7 332.2 164.4C332.8 151.5 339.6 145.2 355.8 142.6C371.6 140.1 372.2 138.9 373.1 107.0C374.5 57.6 388.6 32.6 421.0 22.5C428.2 20.2 463.6 19.2 471.7 21.0C485.3 24.0 491.8 38.4 485.6 51.6C481.4 60.6 478.3 62.2 461.5 63.5C445.8 64.8 442.0 66.2 435.3 73.2C428.4 80.3 427.6 84.1 427.2 107.9C426.6 141.1 426.6 141.1 453.0 142.1C473.3 142.8 478.6 144.3 484.5 151.3C492.6 160.8 491.8 172.6 482.5 181.7C475.3 188.7 470.7 190.0 452.6 190.1C436.9 190.1 432.7 191.1 429.6 195.3C427.5 198.1 427.5 198.7 427.0 292.8C426.4 397.4 426.7 391.6 419.8 399.5C412.2 408.1 400.9 411.1 390.3 407.4ZM819.4 406.6C814.0 404.1 810.2 400.0 807.3 393.4C805.6 389.7 805.5 380.2 805.2 224.0C804.9 45.0 804.8 49.1 810.3 39.9C820.4 23.0 849.5 26.1 856.7 44.8C859.1 51.1 859.6 384.5 857.1 391.4C852.1 405.6 833.4 413.1 819.4 406.6ZM652.1 368.0C682.9 362.3 705.1 325.2 705.3 279.0C705.5 248.6 695.0 218.1 678.8 202.0C665.5 188.6 654.0 183.6 635.4 183.2C618.8 182.8 613.8 183.8 602.1 190.2C576.9 204.1 562.8 235.7 562.8 278.5C562.8 303.9 567.0 322.3 576.2 337.8C583.6 350.1 600.9 364.4 612.2 367.4C618.5 369.1 644.0 369.5 652.1 368.0Z';
+/* ---------- 수강 후기 (처방전에는 앞의 2개만 들어가요) ----------
+   실제 후기로 바꾼 항목은 sample:true 를 지우세요.
+   sample 이 하나라도 남아 있으면 제목 아래에 예시 안내가 나옵니다. */
+const REVIEWS=[
+ {t:'와인 클래스라 딱딱할 줄 알았는데 팀원들과 신나게 테이스팅하고 즐거운 시간이었어요!',who:'김ㅇㅇ 과장님'},
+ {t:'와인은 하나도 몰랐는데, 이제 마트에서 라벨 보고 직접 골라요.',who:'이ㅇㅇ 대리님'},
+ {t:'회식 때보다 더 많이 웃고 이야기했어요. 다음 워크숍에도 부탁드려요!',who:'최ㅇㅇ 매니저님'}];
+
+/* ---------- 처방전 이미지 그리기 (가로 1080, 세로는 내용에 맞춤) ---------- */
+// 면은 흰색과 아주 연한 블루 두 가지만. 글자는 짙은 먹색, 선은 연한 블루
+const PALE='#eff5fd',LINE='#c9d9ef',INK='#26324a',MUTE='#66738c',PAPER='#ffffff';
+const F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',SERIF='"Noto Serif KR","Noto Sans KR",serif';
+const loadImg=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+async function draw(m,rx){
+  await Promise.all(['400','500','700','900'].map(w=>document.fonts.load(`${w} 30px "Noto Sans KR"`,'처방전와인ABC123').catch(()=>{})));
+  await document.fonts.load('700 60px "Noto Serif KR"','와인처방전').catch(()=>{});
+  const qr=await loadImg(QR);
+  const W=1080,L=48,R=W-48,CW=R-L,big=document.createElement('canvas');big.width=W;big.height=3200;
+  const c=big.getContext('2d');c.fillStyle=PAPER;c.fillRect(0,0,W,big.height);
+  const font=(sz,wt,f=F)=>{c.font=`${wt} ${sz}px ${f}`};
+  const t=(s,x,y,sz=28,col=INK,wt=400,al='left',f=F)=>{font(sz,wt,f);c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';c.fillText(s,x,y)};
+  const fit=(s,x,y,maxW,sz,col=INK,wt=400,min=20)=>{font(sz,wt);while(c.measureText(s).width>maxW&&sz>min)font(--sz,wt);t(s,x,y,sz,col,wt)};
+  const lines=(s,maxW,sz,wt=400)=>{font(sz,wt);const out=[];let ln='';for(const w of s.split(' ')){const n=ln?ln+' '+w:w;if(c.measureText(n).width>maxW&&ln){out.push(ln);ln=w}else ln=n}if(ln)out.push(ln);return out};
+  const box=(x,y,w,h,fill)=>{if(fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}c.strokeStyle=LINE;c.lineWidth=2;c.strokeRect(x,y,w,h)};
+  const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
+  const w=rx.main;
+
+  const NAVY='#2f4a85',TINT='#e8edf6',RED='#d0382b',BL='#b9c6df';
+  const cell=(x,y,w,h,fill,lw=1.5)=>{if(fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}c.strokeStyle=NAVY;c.lineWidth=lw;c.strokeRect(x,y,w,h)};
+  const lab=(s,x,y,w,h,sz=23)=>{cell(x,y,w,h,TINT);const ls=s.split('\n');ls.forEach((q,i)=>t(q,x+w/2,y+h/2+1+(i-(ls.length-1)/2)*(sz+6),sz,NAVY,700,'center'))};
+
+  // 1. 양식 머리: 실제 처방전 첫 줄 흉내
+  t('[엔포크 와인 약국 양식 제1호]',L,44,22,NAVY,500);
+  t('□ 와인보험   □ 회식급여   ■ 기분전환',R,44,22,NAVY,500,'right');
+  let y=72;const y0=y;
+
+  // 2. 제목칸
+  const th=176;cell(L,y,CW,th);
+  c.save();c.translate(L+28,y+24);const k=34/435;c.scale(k,k);c.fillStyle=NAVY;c.fill(new Path2D(WORDMARK),'evenodd');c.restore();
+  t('처 방 전',W/2,y+72,74,NAVY,700,'center',SERIF);
+  t('엔포크 기업 와인 클래스 · 임직원 워크숍 · 사내 문화 프로그램',W/2,y+140,23,MUTE,500,'center');
+  t('(환자 보관용)',R-24,y+40,21,MUTE,500,'right');
+  y+=th;
+
+  // 3. 교부 정보 / 환자 / 처방 의료인
+  const rh=72,kw=150,half=CW/2,vw=half-kw;
+  lab('교부 번호',L,y,kw,rh);cell(L+kw,y,CW-kw,rh);t(`${ymdTxt}   제 ${rx.no} 호`,L+kw+24,y+rh/2+1,28,INK,700);y+=rh;
+  lab('환자 성명',L,y,kw,rh);cell(L+kw,y,vw,rh);fit('오늘도 출근한 직장인',L+kw+20,y+rh/2+1,vw-36,28,INK,500);
+  lab('의료기관',L+half,y,kw,rh);cell(L+half+kw,y,vw,rh);fit('엔포크 와인 클래스',L+half+kw+20,y+rh/2+1,vw-36,28,INK,500);y+=rh;
+  lab('증상',L,y,kw,rh);cell(L+kw,y,vw,rh);fit(m.t,L+kw+20,y+rh/2+1,vw-36,28,INK,700);
+  lab('처방 의료인',L+half,y,kw,rh);cell(L+half+kw,y,vw,rh);
+  t('김은정',L+half+kw+20,y+rh/2+1,29,INK,700);t('WSET Level 3',L+half+kw+112,y+rh/2+2,20,MUTE,500);
+  t('(인)',R-26,y+rh/2+1,22,MUTE,500,'right');
+  const sy=y+rh/2;y+=rh;
+  lab('상병명',L,y,kw,rh);cell(L+kw,y,CW-kw,rh);t(m.dx,L+kw+24,y+rh/2+1,30,INK,900);y+=rh;
+  // 직인
+  c.save();c.translate(R-40,sy+2);c.rotate(-.12);c.globalAlpha=.85;c.strokeStyle=RED;c.lineWidth=3.5;c.strokeRect(-32,-32,64,64);c.lineWidth=1.5;c.strokeRect(-27,-27,54,54);
+  t('엔포크',0,-9,17,RED,900,'center');t('와인약국',0,11,14,RED,900,'center');c.restore();
+  y+=18;cell(L,y-18,CW,18,'#fff');
+
+  // 4. 처방 와인 표: 명칭 | 1회 투약량 | 1일 투여횟수 | 총 투약일수
+  const cw=130,nw=CW-cw*3,hh=80;
+  lab('처방 와인의 명칭',L,y,nw,hh,24);['1회\n투약량','1일\n투여횟수','총\n투약일수'].forEach((s,i)=>lab(s,L+nw+i*cw,y,cw,hh,21));y+=hh;
+  const dose=(yy,h,sz,wt)=>['1잔','1회','1일'].forEach((s,i)=>{cell(L+nw+i*cw,yy,cw,h);t(s,L+nw+i*cw+cw/2,yy+h/2+1,sz,INK,wt,'center')});
+  const mh=156;cell(L,y,nw,mh);dose(y,mh,32,900);
+  fit(w[0],L+28,y+54,nw-56,48,INK,900,30);
+  font(25,700);const pill=`알코올 ${w[3]}%`,pw=c.measureText(pill).width+30;rr(L+28,y+92,pw,44,22,TINT,NAVY);t(pill,L+28+pw/2,y+115,25,NAVY,700,'center');
+  fit(`${w[2]} · ${w[1]} · ${BODY(w)}`,L+28+pw+18,y+115,nw-pw-80,25,MUTE,500,18);
+  y+=mh;
+  const inf=INFO[w[0]]||['-',w[2],'-'],ih=62;
+  [['품종',inf[0]],['산지',inf[1]],['맛과 향',inf[2]]].forEach(([a,b])=>{lab(a,L,y,kw,ih,22);cell(L+kw,y,CW-kw,ih);fit(b,L+kw+24,y+ih/2+1,CW-kw-48,27,INK,500);y+=ih});
+  const ah=64;rx.alts.forEach((a,i)=>{cell(L,y,nw,ah);t(`대체 ${i+1}`,L+28,y+ah/2+1,22,NAVY,700);fit(`${a[0]} (${(INFO[a[0]]||[a[2]])[0]} · ${a[3]}%)`,L+120,y+ah/2+1,nw-140,25,INK,500,18);dose(y,ah,25,500);y+=ah});
+
+  // 5. 용법 · 복약 지도
+  y+=18;cell(L,y-18,CW,18,'#fff');
+  lab('용법 · 복약 지도',L,y,CW,58,24);y+=58;
+  const sayL=lines(m.say,CW-56,29,500),sh=sayL.length*44+36;cell(L,y,CW,sh);sayL.forEach((s,i)=>t(s,L+28,y+40+i*44,29,INK,500));y+=sh;
+  lab('복용 온도',L,y,kw,ih,22);cell(L+kw,y,vw,ih);fit(TEMP[w[1]],L+kw+20,y+ih/2+1,vw-36,26,INK,700);
+  lab('곁들임',L+half,y,kw,ih,22);cell(L+half+kw,y,vw,ih);fit(FOOD[w[1]],L+half+kw+20,y+ih/2+1,vw-36,26,INK,700);y+=ih;
+  lab('사용 기간',L,y,kw,ih,22);cell(L+kw,y,vw,ih);fit('교부일로부터 (1)일간',L+kw+20,y+ih/2+1,vw-36,26,INK,500);
+  lab('조제 약국',L+half,y,kw,ih,22);cell(L+half+kw,y,vw,ih);fit('엔포크 와인 약국',L+half+kw+20,y+ih/2+1,vw-36,26,INK,500);y+=ih;
+  c.strokeStyle=NAVY;c.lineWidth=3.5;c.strokeRect(L,y0,CW,y-y0);
+  y+=64;
+
+  // 6. 복약 후기 말풍선
+  const sample=REVIEWS.some(r=>r.sample);
+  t('복약 후기 · 먼저 처방받은 분들',L,y+10,38,INK,900);
+  t(sample?'예시 문구입니다. 실제 후기로 교체 예정':'엔포크 클래스 실제 수강 후기',L,y+58,24,MUTE,500);
+  y+=98;
+  REVIEWS.slice(0,2).forEach((r,i)=>{
+    const right=i%2===1,av=72,gap=22,maxT=700,ls=lines(r.t,maxT,30,500);font(30,500);
+    const tw=Math.max(...ls.map(s=>c.measureText(s).width));font(24,700);const ww=c.measureText(r.who).width;
+    const bw=Math.max(tw,ww)+60,bh=ls.length*44+80,bx=right?R-av-gap-bw:L+av+gap,col=right?PAPER:TINT;
+    const ax=right?R-av/2:L+av/2,ay=y+av/2;
+    c.beginPath();c.arc(ax,ay,av/2,0,7);c.fillStyle=TINT;c.fill();c.strokeStyle=BL;c.lineWidth=2;c.stroke();t(r.who[0],ax,ay+2,32,NAVY,700,'center');
+    rr(bx,y,bw,bh,26,col,BL);
+    const ex=right?bx+bw:bx,q=right?1:-1;c.beginPath();c.moveTo(ex-q*3,y+30);c.lineTo(ex+q*16,y+38);c.lineTo(ex-q*3,y+54);c.fillStyle=col;c.fill();
+    c.beginPath();c.moveTo(ex,y+31);c.lineTo(ex+q*16,y+38);c.lineTo(ex,y+53);c.strokeStyle=BL;c.lineWidth=2;c.stroke();
+    ls.forEach((s,j)=>t(s,bx+30,y+44+j*44,30,INK,500));
+    t(r.who,bx+30,y+bh-32,24,MUTE,700);
+    y+=bh+20;
+  });
+  y+=34;
+
+  // 7. 바닥: 엔포크 안내 + QR
+  const fh=224,q=164;c.fillStyle=NAVY;c.fillRect(0,y,W,fh);
+  t('우리 팀도 와인 처방이 필요하다면, 엔포크',L,y+84,38,'#fff',900);
+  t('과음은 처방에 없습니다 · 운전 전, 임신 중 음주 금지 · 만 19세 이상',L,y+140,22,'#c9d4ec');
+  if(qr){rr(R-q-20,y+(fh-q-20)/2,q+20,q+20,10,PAPER);c.imageSmoothingEnabled=false;c.drawImage(qr,R-q-10,y+(fh-q)/2,q,q);c.imageSmoothingEnabled=true}
+  y+=fh;
+
+  const cv=document.createElement('canvas');cv.width=W;cv.height=y;cv.getContext('2d').drawImage(big,0,0);
+  return cv;
+}
+
+/* ---------- 처방전 보기 + 다운받기 + 공유하기 ---------- */
+const VCSS=document.createElement('style');
+VCSS.textContent=`.vw{padding:14px 14px 0}.vw img{display:block;width:100%;height:auto;border:1px solid #c9d9ef}
+.again{display:block;margin:10px auto;min-height:44px;background:none;border:0;color:#26324a;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
+.acts{position:sticky;bottom:-20px;margin:0 -14px;padding:12px 14px 14px;background:#fff;border-top:1px solid #c9d9ef;border-radius:0 0 8px 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button,.acts a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:6px;border:1px solid #c9d9ef;background:#eff5fd;color:#26324a;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+.acts a{grid-column:1/-1;order:-1;min-height:58px;background:#2f4a85;border-color:#2f4a85;color:#fff;font-size:17.5px;gap:8px}.acts a small{font-size:13.5px;font-weight:500;opacity:.85}.acts a:hover{background:#243a6b;border-color:#243a6b}.acts button:hover,.acts a:hover{border-color:#26324a}
+.acts p{grid-column:1/-1;order:-2;margin:0;font-size:14px;color:#26324a;text-align:center}.acts p:empty{display:none}`;
+document.head.append(VCSS);
+function closeViewer(){$('ov').classList.remove('on');document.body.style.overflow='';$('issue').focus()}
+function openViewer(blob,m,rx,height){
+  const name=`엔포크_와인처방전_${ymd}.png`,url=URL.createObjectURL(blob),file=new File([blob],name,{type:'image/png'});
+  $('vw').innerHTML=`<img id="img" src="${url}" alt="와인 처방전: ${esc(rx.main[0])}"><button class="again" id="again" type="button">다른 상태로 다시 처방받기</button>
+  <div class="acts"><p id="msg" role="status"></p><button id="dl" type="button">처방전 다운로드</button><button id="kk" type="button">처방전 공유하기</button><a class="cls" href="${SITE}/" target="_blank" rel="noopener">엔포크 와인클래스 보러가기 →</a></div>`;
+  const msg=$('msg');$('ov').classList.add('on');$('ov').scrollTop=0;document.body.style.overflow='hidden';$('dl').focus({preventScroll:true});
+  $('again').onclick=closeViewer;
+  $('dl').onclick=async()=>{
+    if(SAVER){ // claude.ai 미리보기
+      try{await SAVER.save({filename:name,data:blob});msg.textContent='처방전을 저장했어요.'}
+      catch(_){msg.textContent='저장이 취소됐어요. 이미지를 길게 누르거나 오른쪽 클릭해도 저장할 수 있어요.'}
+      return}
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();msg.textContent='처방전을 다운로드했어요.'};
+  const title=`오늘의 처방: ${rx.main[0]}`,desc=`${m.dx} · ${m.t} | 엔포크 와인 약국`;
+  $('kk').onclick=async()=>{
+    const K=window.Kakao,link=RX_URL+'?utm_source=kakao&utm_medium=share';
+    if(KAKAO_JS_KEY&&K){try{if(!K.isInitialized())K.init(KAKAO_JS_KEY);
+      const dt=new DataTransfer();dt.items.add(file);const res=await K.Share.uploadImage({file:dt.files});
+      K.Share.sendDefault({objectType:'feed',content:{title,description:desc,imageUrl:res.infos.original.url,imageWidth:1080,imageHeight:height,link:{mobileWebUrl:link,webUrl:link}},buttons:[{title:'나도 처방받기',link:{mobileWebUrl:link,webUrl:link}}]});return}catch(_){}}
+    // 휴대폰: 기본 공유창(카카오톡, 메시지 등)
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title,text:`${title}\n나도 처방받기 → ${RX_URL}`});return}catch(e){if(e&&e.name==='AbortError')return}}
+    // 공유창이 없는 PC: 이미지를 복사해 대화창에 바로 붙여넣기
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);msg.textContent='처방전을 복사했어요. 카카오톡 대화창에 붙여넣기 하세요.';return}catch(_){}
+    msg.textContent='여기서는 바로 공유할 수 없어요. 처방전을 다운로드해서 보내 주세요.'};
+}
+if(KAKAO_JS_KEY){const s=document.createElement('script');s.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';s.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';s.crossOrigin='anonymous';document.head.append(s)}
+
+let cur=null;
+function drawMoods(){$('moods').innerHTML=MOODS.map(m=>`<button type="button" data-id="${m.id}" aria-pressed="${cur===m.id}">${esc(m.t)}<small>${esc(m.s)}</small></button>`).join('')}
+$('today').textContent=`${ymdTxt} 처방 · 같은 날엔 같은 처방, 내일은 새 와인이 나와요`;
+$('moods').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;cur=b.dataset.id;drawMoods();$('moods').querySelector(`[data-id="${cur}"]`).focus();const btn=$('issue');btn.disabled=false;btn.textContent='처방전 발급하기'});
+$('issue').addEventListener('click',async()=>{
+  const m=MOODS.find(x=>x.id===cur);if(!m)return;
+  const btn=$('issue');btn.disabled=true;btn.textContent='처방전 조제 중…';
+  try{
+    const rx=prescribe(m),cv=await draw(m,rx);
+    const blob=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
+    const name=`엔포크 와인 처방전 · ${m.t}`;
+    openViewer(blob,m,rx,cv.height);
+  }catch(e){alertBox('처방전을 만들지 못했어요. 새로고침 후 다시 시도해 주세요.')}
+  finally{btn.disabled=false;btn.textContent='처방전 발급하기'}
+});
+function alertBox(s){$('today').textContent=s}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeViewer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()});
+drawMoods();
+}
+</script>
+</body>
+</html>
